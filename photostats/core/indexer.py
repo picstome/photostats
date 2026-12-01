@@ -26,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import db as dbmod
-from .exiftool import ExifTool, ExifToolError, exiftool_version, find_exiftool
+from .exiftool import ExifTool, ExifToolError, exiftool_version, find_exiftool, source_key
 from .parse import build_photo_row
 from .scanner import (
     WalkStats,
@@ -344,10 +344,13 @@ class Indexer:
             self._errors += 1
             self.log(f"could not read {batch[0][1]}: {exc}")
             return []
-        by_path = {record.get("SourceFile"): record for record in records}
-        out = [(file_id, rel_path, by_path[str(self.root / rel_path)])
+        # Pair through source_key, not by the string we asked with: on Windows
+        # exiftool answers with forward slashes and a different case is the same
+        # file. Comparing the raw strings marked every Windows file as missing.
+        by_path = {source_key(record.get("SourceFile", "")): record for record in records}
+        out = [(file_id, rel_path, by_path[key])
                for file_id, rel_path in batch
-               if str(self.root / rel_path) in by_path]
+               if (key := source_key(self.root / rel_path)) in by_path]
         missing = len(batch) - len(out)
         if missing:
             self._errors += missing

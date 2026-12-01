@@ -100,6 +100,29 @@ def install_hint() -> str:
     return INSTALL_HINTS.get(sys.platform, "See https://exiftool.org for install instructions")
 
 
+#: Windows matches paths case-insensitively and exiftool rewrites separators.
+#: Kept as a module constant so tests can exercise the Windows pairing.
+WINDOWS = sys.platform == "win32"
+
+
+def source_key(path: str | os.PathLike[str], windows: bool | None = None) -> str:
+    """Canonical form of a path, for pairing a request with exiftool's SourceFile.
+
+    On Windows exiftool rewrites *every* FILE argument to forward slashes before
+    reading it (``CleanFilename`` runs over the whole file list), and that
+    rewritten form is what it echoes back in ``SourceFile``. We build our
+    arguments with ``os.sep``, so they carry backslashes: comparing the two
+    strings never matched, every file in the batch was counted as missing and a
+    whole Windows library came back as "unreadable" with zero photos imported
+    (issue #1). Windows also resolves paths case-insensitively, so the case is
+    folded there and only there — on macOS and Linux it stays exact.
+    """
+    text = os.fspath(path)
+    if windows is None:
+        windows = WINDOWS
+    return text.replace("\\", "/").casefold() if windows else text
+
+
 def exiftool_version(executable: str) -> str:
     try:
         result = subprocess.run(

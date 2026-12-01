@@ -329,6 +329,49 @@ def test_a_failed_batch_is_split_rather_than_lost(tmp_path):
     assert indexer._errors == 0
 
 
+def test_a_windows_path_still_matches_its_source_file(tmp_path, monkeypatch):
+    """issue #1: on Windows every file was reported unreadable.
+
+    exiftool rewrites FILE arguments to forward slashes before reading them, so
+    ``SourceFile`` comes back as ``C:/test/R6_08015.CR3`` when we asked with
+    ``C:\\test\\R6_08015.CR3``. Pairing the two strings by equality never
+    matched and the whole library landed on "0 photos, N unreadable"; the
+    pairing now goes through the same normalisation on both sides.
+    """
+    from photostats.core import exiftool as exiftool_mod
+    from photostats.core.indexer import Indexer
+
+    monkeypatch.setattr(exiftool_mod, "WINDOWS", True)
+    windows = Indexer(tmp_path / "photo_stats.db", r"C:\test", workers=1)
+    batch = [(1, "R6_08015.CR3"), (2, "R6_08016.CR3")]
+
+    class AnswersWithForwardSlashes:
+        """Exactly what exiftool does on Windows in -stay_open mode."""
+
+        def read_paths(self, files):
+            return [{"SourceFile": path.replace("\\", "/"), "Model": "Canon EOS R6"}
+                    for path in files]
+
+        def close(self) -> None:
+            pass
+
+    rows = windows._read_with(AnswersWithForwardSlashes(), batch)
+
+    assert [rel for _, rel, _ in rows] == ["R6_08015.CR3", "R6_08016.CR3"]
+    assert windows._errors == 0, "a full answer must not be counted as missing"
+
+
+def test_source_key_only_folds_case_on_windows():
+    """Linux and macOS keep case: two files there may differ only in case."""
+    from photostats.core.exiftool import source_key
+
+    assert source_key(r"C:\Photos\IMG_1.CR3", windows=True) == "c:/photos/img_1.cr3"
+    assert (source_key(r"C:\Photos\IMG_1.CR3", windows=True)
+            == source_key("C:/photos/img_1.cr3", windows=True))
+    assert source_key("/Photos/IMG_1.CR3", windows=False) == "/Photos/IMG_1.CR3"
+    assert source_key("/Photos/IMG_1.CR3", windows=False) != "/photos/img_1.cr3"
+
+
 def test_a_slow_drive_shrinks_the_read_batch(tmp_path):
     """16 workers x 250 files overwhelms an external drive; it times out.
 
