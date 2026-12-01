@@ -262,6 +262,37 @@ def test_the_windows_installer_says_picstome():
     assert "SetupIconFile" in script
 
 
+def test_the_version_is_declared_in_exactly_one_place_per_artefact():
+    """A release bump that misses one file ships a wrong version.
+
+    The dmg's About box read 1.1.0 from the spec, the installer from the .iss
+    and the update check from ``__version__``: three declarations that have to
+    agree, so they are compared rather than trusted.
+    """
+    import re
+    from pathlib import Path
+
+    import photostats
+
+    root = Path(__file__).resolve().parents[1]
+    version = photostats.__version__
+    assert re.fullmatch(r"\d+\.\d+\.\d+", version), version
+
+    spec = (root / "build" / "photostats.spec").read_text()
+    assert f'"CFBundleShortVersionString": "{version}"' in spec
+    assert f'"CFBundleVersion": "{version}"' in spec
+
+    iss = (root / "build" / "photostats.iss").read_text()
+    assert f'#define MyAppVersion "{version}"' in iss
+
+    pyproject = (root / "pyproject.toml").read_text()
+    assert f'version = "{version}"' in pyproject
+
+    # The release body and the notes people read have to name it too.
+    notes = (root / ".github" / "release-notes.md").read_text()
+    assert f" {version}" in notes
+
+
 def test_the_release_workflow_uses_the_path_pyinstaller_actually_writes():
     from pathlib import Path
 

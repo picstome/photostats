@@ -1,24 +1,20 @@
 ## Español
 
-### Novedades de la 1.1.0
+### Corrección de la 1.1.1
 
-- **La caché puede vivir en otro disco.** Deja las fotos en el disco lento y
-  pon los estadísticos en el SSD: **Ajustes → Copia de las estadísticas**. En
-  una biblioteca de 539.000 fotos, una pantalla completa de estadísticas pasa de
-  minutos a alrededor de un segundo.
-- **Mover la caché sin reescanear.** El botón *Mover la base de datos a otra
-  carpeta…* copia la caché existente, ya compactada, a la carpeta que elijas. No
-  vuelve a leer ni una foto.
-- **Una caché por biblioteca**, para que varias bibliotecas puedan compartir la
-  misma carpeta sin pisarse. Si ya tenías una caché en la carpeta elegida, se
-  adopta tal cual, sin reindexar.
-- **Formato interno más rápido (v4).** Los metadatos en bruto salen de la tabla
-  que se consulta en cada pantalla: la base de datos se migra sola al abrirla,
-  sin reescanear, ocupa alrededor de un 7 % menos y las consultas van sobre un
-  30 % más rápidas.
-- **Aviso si una caché pertenece a otra biblioteca**, en vez de podarla sin
-  decir nada.
-- La línea de comandos respeta la ubicación de la caché.
+- **Windows: las fotos ya se importan.** En la 1.1.0, en Windows, el recorrido
+  encontraba todos los archivos y los metadatos se leían bien, pero Picstome
+  Photo Stats los contaba todos como ilegibles: `0 photos, N unreadable`, con la
+  tabla `photos` vacía. La app comparaba la ruta que le pedía a exiftool con la
+  que exiftool devolvía, y en Windows no coinciden: exiftool reescribe las rutas
+  con barras normales (`C:\test\R6_08015.CR3` → `C:/test/R6_08015.CR3`).
+  Ahora se comparan normalizadas, así que una biblioteca en Windows se indexa
+  entera. Gracias a **JanGoofy** por el informe detallado
+  ([#1](https://github.com/picstome/photostats/issues/1)).
+- En macOS y Linux no cambia nada: allí las rutas ya coincidían.
+
+Nada más cambia respecto a la 1.1.0: misma funciones, misma caché. Se puede
+actualizar encima sin reescanear.
 
 ### Descargas por plataforma
 
@@ -51,24 +47,20 @@ Photo Stats necesita `exiftool` en el sistema para leer los metadatos:
 
 ## English
 
-### What's new in 1.1.0
+### What's fixed in 1.1.1
 
-- **The cache can live on another disk.** Keep the photos on the slow drive and
-  put the statistics on the SSD: **Settings → Statistics cache**. On a
-  539,000-photo library a full screen of statistics went from minutes to about a
-  second.
-- **Move the cache without a rescan.** *Move the cache to another folder…*
-  copies the existing cache, already compacted, to the folder you choose. It
-  does not read a single photo again.
-- **One cache per library**, so several libraries can share one cache folder
-  without trampling each other. A cache already sitting in the chosen folder is
-  adopted as is, with no reindexing.
-- **Faster internal format (v4).** The raw metadata moves out of the table every
-  screen scans: the database migrates itself on open, without a rescan, is about
-  7% smaller and the queries run about 30% faster.
-- **A warning when a cache belongs to another library**, instead of silently
-  pruning it.
-- The command line respects the cache location.
+- **Windows: photos are imported again.** In 1.1.0 on Windows the walk found
+  every file and the metadata was read fine, yet Photo Stats counted all of them
+  as unreadable: `0 photos, N unreadable`, with an empty `photos` table. The app
+  was comparing the path it asked exiftool for with the one exiftool answered,
+  and on Windows those differ: exiftool rewrites paths with forward slashes
+  (`C:\test\R6_08015.CR3` → `C:/test/R6_08015.CR3`). They are now compared
+  normalised, so a Windows library indexes in full. Thanks to **JanGoofy** for
+  the detailed report ([#1](https://github.com/picstome/photostats/issues/1)).
+- Nothing changes on macOS or Linux, where the two paths already matched.
+
+Nothing else changes from 1.1.0: same features, same cache. It can be installed
+over the previous version without a rescan.
 
 ### Downloads by Platform
 

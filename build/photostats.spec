@@ -116,8 +116,8 @@ if sys.platform == "darwin":
         info_plist={
             "CFBundleName": "Photo Stats",
             "CFBundleDisplayName": "Photo Stats",
-            "CFBundleShortVersionString": "1.1.0",
-            "CFBundleVersion": "1.1.0",
+            "CFBundleShortVersionString": "1.1.1",
+            "CFBundleVersion": "1.1.1",
             "NSHighResolutionCapable": True,
             # Lets the app open a photo folder from Finder / the Dock.
             "CFBundleDocumentTypes": [

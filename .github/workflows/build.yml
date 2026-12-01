@@ -128,7 +128,7 @@ jobs:
       # Inno Setup 6 ships with the windows-latest image.
       - name: Build installer (Windows)
         if: runner.os == 'Windows'
-        run: iscc /DMyAppVersion=1.1.0 build\photostats.iss
+        run: iscc /DMyAppVersion=1.1.1 build\photostats.iss
       - name: Confirm the installer was produced
         if: runner.os == 'Windows'
         run: |
